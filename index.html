@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MISUMI USA BOM Cleaner & Bulk Pricing Tool | Free Utility</title>
+  <meta name="description" content="Free tool for mechanical engineers and B2B procurement teams. Clean, deduplicate, and format MISUMI USA part numbers for instant bulk USD pricing and lead-time extraction." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: #475569;
+      font-size: 15px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+    textarea {
+      width: 100%;
+      height: 150px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      resize: vertical;
+      color: #0f172a;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button, .cta-btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 18px;
+      transition: background 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+    .cta-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 18px;
+    }
+    .cta-box h3 {
+      font-size: 17px;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+    .cta-box p {
+      font-size: 14px;
+      color: #1e40af;
+      margin-bottom: 14px;
+    }
+    .cta-btn {
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 15px;
+      padding: 13px 22px;
+    }
+    .cta-btn:hover { background: #15803d; }
+    .hidden { display: none; }
+    .copy-msg {
+      font-size: 13px;
+      color: #16a34a;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Free B2B Procurement Utility</div>
+      <h1>MISUMI USA BOM Cleaner &amp; Pricing Formatter</h1>
+      <p>Paste messy MISUMI part numbers from Excel, emails, or PDFs. Instantly remove duplicates and format your BOM for live USD unit price &amp; lead-time extraction.</p>
+    </header>
+
+    <div class="card">
+      <label for="rawInput">1. Paste Your MISUMI Part Numbers (one per line, comma, or tab separated)</label>
+      <textarea id="rawInput" placeholder="Example:
+SFJ10-100
+LMU10, SFJ10-100
+C-SFJ12-200
+LHFSW10"></textarea>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="processBOM()">Clean &amp; Format BOM</button>
+        <button class="btn-secondary" onclick="loadSample()">Load Sample BOM</button>
+        <button class="btn-secondary" onclick="clearAll()">Clear</button>
+      </div>
+    </div>
+
+    <div id="resultSection" class="card hidden">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Unique Part Numbers</div>
+          <div class="stat-val" id="uniqueCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Duplicates Removed</div>
+          <div class="stat-val" id="dupCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Est. API Lookup Cost</div>
+          <div class="stat-val" id="estCost">$0.00</div>
+        </div>
+      </div>
+
+      <label for="jsonOutput">2. Ready-to-Use JSON Payload (for Automated Price &amp; Lead-Time Lookup)</label>
+      <textarea id="jsonOutput" readonly></textarea>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="copyText('jsonOutput', 'copyJsonMsg')">Copy JSON Input</button>
+        <span id="copyJsonMsg" class="copy-msg"></span>
+      </div>
+
+      <div class="cta-box">
+        <h3>Need Live USD Prices, Days-to-Ship &amp; Excel Export?</h3>
+        <p>Paste the formatted JSON above into our <strong>MISUMI USA Parts Price &amp; Lead-Time Scraper</strong> on Apify. Every new account gets <strong>$5.00 in free monthly credits</strong> (over 300+ parts free—no credit card required).</p>
+        <a class="cta-btn" href="https://apify.com/faultcodewiki/misumi-usa-scraper" target="_blank" rel="noopener noreferrer">
+          Extract Live Prices &amp; Lead-Times (Excel / CSV) &rarr;
+        </a>
+      </div>
+    </div>
+
+    <footer>
+      Independent B2B Engineering Tool by Industrial Data Labs &middot; Not affiliated with MISUMI Corporation.
+    </footer>
+  </div>
+
+  <script>
+    function loadSample() {
+      document.getElementById('rawInput').value = "SFJ10-100\nLMU10\nSFJ10-100\nC-SFJ12-200, LHFSW10\nHFS5-2020-500";
+      processBOM();
+    }
+
+    function clearAll() {
+      document.getElementById('rawInput').value = "";
+      document.getElementById('resultSection').classList.add('hidden');
+    }
+
+    function processBOM() {
+      var raw = document.getElementById('rawInput').value;
+      var items = raw.split(/[\n,;\t]+/).map(function(s) {
+        return s.trim().toUpperCase();
+      }).filter(function(s) {
+        return s.length > 0;
+      });
+
+      if (items.length === 0) {
+        alert("Please paste at least one MISUMI part number.");
+        return;
+      }
+
+      var unique = Array.from(new Set(items));
+      var dupes = items.length - unique.length;
+      var cost = (unique.length * 0.015).toFixed(2);
+
+      document.getElementById('uniqueCount').textContent = unique.length;
+      document.getElementById('dupCount').textContent = dupes;
+      document.getElementById('estCost').textContent = "$" + cost + " (Free w/ $5 credit)";
+
+      var payload = {
+        partNumbers: unique,
+        maxItems: unique.length,
+        proxyConfiguration: {
+          useApifyProxy: true
+        }
+      };
+
+      document.getElementById('jsonOutput').value = JSON.stringify(payload, null, 2);
+      document.getElementById('resultSection').classList.remove('hidden');
+      document.getElementById('copyJsonMsg').textContent = "";
+    }
+
+    function copyText(elementId, msgId) {
+      var el = document.getElementById(elementId);
+      el.select();
+      el.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(el.value).then(function() {
+        document.getElementById(msgId).textContent = "Copied!";
+        setTimeout(function() {
+          document.getElementById(msgId).textContent = "";
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
