@@ -21,7 +21,7 @@
     }
     header {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 22px;
     }
     .badge {
       display: inline-block;
@@ -46,6 +46,28 @@
       font-size: 15px;
       max-width: 640px;
       margin: 0 auto;
+    }
+    .top-cta-banner {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .top-cta-text {
+      font-size: 14px;
+      color: #166534;
+    }
+    .top-cta-text strong {
+      color: #14532d;
+      font-size: 15px;
+      display: block;
+      margin-bottom: 2px;
     }
     .card {
       background: #ffffff;
@@ -83,6 +105,7 @@
       flex-wrap: wrap;
       gap: 10px;
       margin-top: 14px;
+      align-items: center;
     }
     button, .cta-btn {
       cursor: pointer;
@@ -151,8 +174,9 @@
     .cta-btn {
       background: #16a34a;
       color: #ffffff;
-      font-size: 15px;
-      padding: 13px 22px;
+      font-size: 14px;
+      padding: 12px 20px;
+      white-space: nowrap;
     }
     .cta-btn:hover { background: #15803d; }
     .hidden { display: none; }
@@ -189,17 +213,23 @@
       <p>Paste messy MISUMI part numbers from Excel, emails, or PDFs. Instantly remove duplicates and format your BOM for live USD unit price &amp; lead-time extraction.</p>
     </header>
 
+    <div class="top-cta-banner">
+      <div class="top-cta-text">
+        <strong>Already have your MISUMI part numbers ready?</strong>
+        Export live USD prices, Days-to-Ship &amp; specs directly to Excel (.xlsx) or CSV ($5/mo free credits).
+      </div>
+      <a class="cta-btn" href="https://apify.com/faultcodewiki/misumi-usa-scraper" target="_blank" rel="noopener noreferrer">
+        Open Live MISUMI Price Scraper &rarr;
+      </a>
+    </div>
+
     <div class="card">
       <label for="rawInput">1. Paste Your MISUMI Part Numbers (one per line, comma, or tab separated)</label>
-      <textarea id="rawInput" placeholder="Example:
-SFJ10-100
-LMU10, SFJ10-100
-C-SFJ12-200
-LHFSW10"></textarea>
+      <textarea id="rawInput" placeholder="Example:&#10;SFJ10-100&#10;LMU10, SFJ10-100&#10;C-SFJ12-200&#10;LHFSW10"></textarea>
       <div class="btn-row">
-        <button class="btn-primary" onclick="processBOM()">Clean &amp; Format BOM</button>
-        <button class="btn-secondary" onclick="loadSample()">Load Sample BOM</button>
-        <button class="btn-secondary" onclick="clearAll()">Clear</button>
+        <button type="button" class="btn-primary" id="btnClean">Clean &amp; Format BOM</button>
+        <button type="button" class="btn-secondary" id="btnSample">Load Sample BOM</button>
+        <button type="button" class="btn-secondary" id="btnClear">Clear</button>
       </div>
     </div>
 
@@ -222,12 +252,12 @@ LHFSW10"></textarea>
       <label for="jsonOutput">2. Ready-to-Use JSON Payload (for Automated Price &amp; Lead-Time Lookup)</label>
       <textarea id="jsonOutput" readonly></textarea>
       <div class="btn-row">
-        <button class="btn-secondary" onclick="copyText('jsonOutput', 'copyJsonMsg')">Copy JSON Input</button>
+        <button type="button" class="btn-secondary" id="btnCopy">Copy JSON Input</button>
         <span id="copyJsonMsg" class="copy-msg"></span>
       </div>
 
       <div class="cta-box">
-        <h3>Need Live USD Prices, Days-to-Ship &amp; Excel Export?</h3>
+        <h3>Step 3: Extract Live USD Prices, Days-to-Ship &amp; Excel Table</h3>
         <p>Paste the formatted JSON above into our <strong>MISUMI USA Parts Price &amp; Lead-Time Scraper</strong> on Apify. Every new account gets <strong>$5.00 in free monthly credits</strong> (over 300+ parts free—no credit card required).</p>
         <a class="cta-btn" href="https://apify.com/faultcodewiki/misumi-usa-scraper" target="_blank" rel="noopener noreferrer">
           Extract Live Prices &amp; Lead-Times (Excel / CSV) &rarr;
@@ -239,7 +269,7 @@ LHFSW10"></textarea>
       <div style="margin-bottom: 8px;">
         <a href="https://bom.faultcodewiki.com">MISUMI BOM &amp; API</a> &bull;
         <a href="https://parts.faultcodewiki.com">PartSouq OEM API</a> &bull;
-        <a href="https://partzilla.faultcodewiki.com">Partzilla Powersports API</a> &bull;
+        <a href="https://apify.com/faultcodewiki/partzilla-scraper" target="_blank" rel="noopener noreferrer">Partzilla Powersports API</a> &bull;
         <a href="https://marine.faultcodewiki.com">Boats.net Marine API</a> &bull;
         <a href="https://faultcodewiki.com">FaultCodeWiki</a> &bull;
         <a href="https://awgwirecalc.com">AWG Wire Calculator</a> &bull;
@@ -250,61 +280,86 @@ LHFSW10"></textarea>
   </div>
 
   <script>
-    function loadSample() {
-      document.getElementById('rawInput').value = "SFJ10-100\nLMU10\nSFJ10-100\nC-SFJ12-200, LHFSW10\nHFS5-2020-500";
-      processBOM();
-    }
+    (function() {
+      var rawInput = document.getElementById('rawInput');
+      var resultSection = document.getElementById('resultSection');
+      var uniqueCount = document.getElementById('uniqueCount');
+      var dupCount = document.getElementById('dupCount');
+      var estCost = document.getElementById('estCost');
+      var jsonOutput = document.getElementById('jsonOutput');
+      var copyJsonMsg = document.getElementById('copyJsonMsg');
 
-    function clearAll() {
-      document.getElementById('rawInput').value = "";
-      document.getElementById('resultSection').classList.add('hidden');
-    }
+      function processBOM() {
+        var raw = rawInput.value || "";
+        var items = raw.split(/[\r\n,;\t]+/).map(function(s) {
+          return s.trim().toUpperCase();
+        }).filter(function(s) {
+          return s.length > 0;
+        });
 
-    function processBOM() {
-      var raw = document.getElementById('rawInput').value;
-      var items = raw.split(/[\n,;\t]+/).map(function(s) {
-        return s.trim().toUpperCase();
-      }).filter(function(s) {
-        return s.length > 0;
-      });
+        if (items.length === 0) {
+          alert("Please paste at least one MISUMI part number.");
+          return;
+        }
 
-      if (items.length === 0) {
-        alert("Please paste at least one MISUMI part number.");
-        return;
+        var seen = {};
+        var unique = [];
+        for (var i = 0; i < items.length; i++) {
+          if (!seen[items[i]]) {
+            seen[items[i]] = true;
+            unique.push(items[i]);
+          }
+        }
+
+        var dupes = items.length - unique.length;
+        var cost = (unique.length * 0.015).toFixed(2);
+
+        uniqueCount.textContent = String(unique.length);
+        dupCount.textContent = String(dupes);
+        estCost.textContent = "$" + cost + " (Free w/ $5 credit)";
+
+        var payload = {
+          partNumbers: unique,
+          maxItems: unique.length,
+          proxyConfiguration: {
+            useApifyProxy: true
+          }
+        };
+
+        jsonOutput.value = JSON.stringify(payload, null, 2);
+        resultSection.classList.remove('hidden');
+        copyJsonMsg.textContent = "";
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      var unique = Array.from(new Set(items));
-      var dupes = items.length - unique.length;
-      var cost = (unique.length * 0.015).toFixed(2);
+      document.getElementById('btnClean').addEventListener('click', processBOM);
 
-      document.getElementById('uniqueCount').textContent = unique.length;
-      document.getElementById('dupCount').textContent = dupes;
-      document.getElementById('estCost').textContent = "$" + cost + " (Free w/ $5 credit)";
-
-      var payload = {
-        partNumbers: unique,
-        maxItems: unique.length,
-        proxyConfiguration: {
-          useApifyProxy: true
-        }
-      };
-
-      document.getElementById('jsonOutput').value = JSON.stringify(payload, null, 2);
-      document.getElementById('resultSection').classList.remove('hidden');
-      document.getElementById('copyJsonMsg').textContent = "";
-    }
-
-    function copyText(elementId, msgId) {
-      var el = document.getElementById(elementId);
-      el.select();
-      el.setSelectionRange(0, 99999);
-      navigator.clipboard.writeText(el.value).then(function() {
-        document.getElementById(msgId).textContent = "Copied!";
-        setTimeout(function() {
-          document.getElementById(msgId).textContent = "";
-        }, 2000);
+      document.getElementById('btnSample').addEventListener('click', function() {
+        rawInput.value = ["SFJ10-100", "LMU10", "SFJ10-100", "C-SFJ12-200, LHFSW10", "HFS5-2020-500"].join("\n");
+        processBOM();
       });
-    }
+
+      document.getElementById('btnClear').addEventListener('click', function() {
+        rawInput.value = "";
+        resultSection.classList.add('hidden');
+        copyJsonMsg.textContent = "";
+      });
+
+      document.getElementById('btnCopy').addEventListener('click', function() {
+        jsonOutput.select();
+        jsonOutput.setSelectionRange(0, 99999);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(jsonOutput.value).then(function() {
+            copyJsonMsg.textContent = "Copied!";
+            setTimeout(function() { copyJsonMsg.textContent = ""; }, 2000);
+          });
+        } else {
+          document.execCommand('copy');
+          copyJsonMsg.textContent = "Copied!";
+          setTimeout(function() { copyJsonMsg.textContent = ""; }, 2000);
+        }
+      });
+    })();
   </script>
 </body>
 </html>
