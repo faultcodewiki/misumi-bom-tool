@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, follow" />
   <title>MISUMI USA BOM Cleaner & Bulk Pricing Tool | Free Utility</title>
   <meta name="description" content="Free tool for mechanical engineers and B2B procurement teams. Clean, deduplicate, and format MISUMI USA part numbers for instant bulk USD pricing and lead-time extraction." />
   <link rel="canonical" href="https://bom.faultcodewiki.com/" />
@@ -384,37 +385,3 @@
         jsonOutput.value = JSON.stringify(payload, null, 2);
         resultSection.classList.remove('hidden');
         copyJsonMsg.textContent = "";
-        resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-
-      document.getElementById('btnClean').addEventListener('click', processBOM);
-
-      document.getElementById('btnSample').addEventListener('click', function() {
-        rawInput.value = ["SFJ10-100", "LMU10", "SFJ10-100", "C-SFJ12-200, LHFSW10", "HFS5-2020-500"].join("\n");
-        processBOM();
-      });
-
-      document.getElementById('btnClear').addEventListener('click', function() {
-        rawInput.value = "";
-        resultSection.classList.add('hidden');
-        copyJsonMsg.textContent = "";
-      });
-
-      document.getElementById('btnCopy').addEventListener('click', function() {
-        jsonOutput.select();
-        jsonOutput.setSelectionRange(0, 99999);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(jsonOutput.value).then(function() {
-            copyJsonMsg.textContent = "Copied!";
-            setTimeout(function() { copyJsonMsg.textContent = ""; }, 2000);
-          });
-        } else {
-          document.execCommand('copy');
-          copyJsonMsg.textContent = "Copied!";
-          setTimeout(function() { copyJsonMsg.textContent = ""; }, 2000);
-        }
-      });
-    })();
-  </script>
-</body>
-</html>
