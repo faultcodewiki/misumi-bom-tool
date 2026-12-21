@@ -18,8 +18,8 @@ Stop checking MISUMI part numbers one by one. Clean messy Excel/ERP Bill of Mate
 MISUMI USA does not offer an open, self-serve public API for instant BOM quoting without enterprise punchout/EDI onboarding. This toolkit acts as a ready-to-use **MISUMI USA API alternative**:
 
 1. **Messy ERP & Excel BOM Paste Ready:** Automatically handles brand prefixes (e.g., `MISUMI SFJ6-50`, `NSK 608ZZ`), inline quantity notes (e.g., `SFJ6-100 (QTY 4)`), and case-sensitive ISO shaft tolerances (`SFJ10-100-h7`) while preserving your exact input string in `querySource` for instant Excel `VLOOKUP` matching.
-2. **Predictable Pay-Per-Result Pricing ($0 on Unmatched SKUs):** Priced from **$19.00 / 1,000 saved results** on Apify Store (volume discounts on paid Apify plans). Invalid, discontinued, or unmatched part numbers are excluded before saving and cost **$0**. Standard Apify accounts include **$5.00/mo in free platform credits** (~260 priced parts every month at $0.00).
-3. **Procurement-Safe Quoting:** Orderable configured SKUs return exact live USD unit prices and lead times, while items flagged by MISUMI USA as quote-required or unconfirmed lead time return `unitPriceUSD: null` to prevent BOM quoting mistakes (with a 1:1 per-query diagnostic breakdown saved in `RUN_SUMMARY`).
+2. **Predictable Pay-Per-Result Pricing ($0 on Unmatched SKUs):** Priced from **$19.00 / 1,000 saved results** on Apify Store (volume discounts apply on paid Apify plans). Invalid, discontinued, or unmatched part numbers are excluded before saving and cost **$0**. Standard Apify accounts include **$5.00/mo in free platform credits** (~260 priced parts every month at $0.00).
+3. **Procurement-Safe Quoting:** Orderable configured SKUs return live USD unit prices and lead times, while items flagged by MISUMI USA as quote-required or unconfirmed lead time return `unitPriceUSD: null` to help avoid BOM quoting mistakes (with a 1:1 per-query diagnostic breakdown saved in `RUN_SUMMARY`).
 
 ---
 
@@ -44,3 +44,30 @@ MISUMI USA does not offer an open, self-serve public API for instant BOM quoting
   "url": "[https://us.misumi-ec.com/vona2/detail/110302634310/?HissuCode=SFJ10-100&PNSearch=SFJ10-100&seriesCode=110302634310](https://us.misumi-ec.com/vona2/detail/110302634310/?HissuCode=SFJ10-100&PNSearch=SFJ10-100&seriesCode=110302634310)",
   "scrapedAt": "2026-12-21T08:29:03Z"
 }
+```
+
+---
+
+## Quick Python API Example
+
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("YOUR_APIFY_API_TOKEN")
+
+run = client.actor("faultcodewiki/misumi-usa-scraper").call(
+    run_input={
+        "partNumbers": ["SFJ10-100", "NSK 608ZZ", "HFS5-2020-300", "LHFRW12"],
+        "startUrls": [],
+        "maxItems": 25,
+        "proxyConfiguration": {"useApifyProxy": True},
+    }
+)
+
+for row in client.dataset(run["defaultDatasetId"]).iterate_items():
+    print(f"{row['querySource']} -> {row['partNumber']} | ${row['unitPriceUSD']} | {row['daysToShip']}d")
+```
+
+---
+
+*Independent B2B Engineering Tool by Industrial Data Labs · Not affiliated with MISUMI Corporation.*
