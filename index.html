@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, follow" />
+  <meta name="robots" content="index, follow" />
   <title>MISUMI USA BOM Cleaner &amp; Bulk Pricing Tool | Free Utility</title>
-  <meta name="description" content="Free tool for mechanical engineers and B2B procurement teams. Clean, deduplicate, and format MISUMI USA part numbers for instant bulk USD pricing and lead-time extraction." />
+  <meta name="description" content="Free B2B procurement utility for mechanical engineers. Clean messy Excel/ERP MISUMI USA part numbers and batch-extract live USD unit prices, Days-to-Ship, MOQ, and 2D/3D CAD status." />
   <link rel="canonical" href="https://bom.faultcodewiki.com/" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -45,7 +45,7 @@
     header p {
       color: #475569;
       font-size: 15px;
-      max-width: 640px;
+      max-width: 660px;
       margin: 0 auto;
     }
     .top-cta-banner {
@@ -85,9 +85,14 @@
       margin-bottom: 8px;
       color: #0f172a;
     }
+    .hint-note {
+      font-size: 12.5px;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
     textarea {
       width: 100%;
-      height: 150px;
+      height: 155px;
       padding: 12px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -255,13 +260,13 @@
     <header>
       <div class="badge">Free B2B Procurement Utility</div>
       <h1>MISUMI USA BOM Cleaner &amp; Pricing Formatter</h1>
-      <p>Paste messy MISUMI part numbers from Excel, emails, or PDFs. Instantly remove duplicates and format your BOM for live USD unit price &amp; lead-time extraction.</p>
+      <p>Paste messy MISUMI part numbers straight from Excel, ERP exports, or PDFs. Deduplicate up to 5,000 SKUs and extract live USD unit prices, Days-to-Ship, MOQ &amp; CAD status in VLOOKUP-ready Excel tables.</p>
     </header>
 
     <div class="top-cta-banner">
       <div class="top-cta-text">
-        <strong>Already have your MISUMI part numbers ready?</strong>
-        Export live USD prices, Days-to-Ship &amp; specs directly to Excel (.xlsx) or CSV ($5/mo free credits).
+        <strong>Already have your MISUMI BOM ready?</strong>
+        Batch-export live USD prices, Days-to-Ship &amp; specs to Excel (.xlsx) or CSV ($0 charge on unmatched SKUs &middot; $5/mo free credits).
       </div>
       <a class="cta-btn" href="https://apify.com/faultcodewiki/misumi-usa-scraper" target="_blank" rel="noopener noreferrer">
         Open Live MISUMI Price Scraper &rarr;
@@ -269,8 +274,9 @@
     </div>
 
     <div class="card">
-      <label for="rawInput">1. Paste Your MISUMI Part Numbers (one per line, comma, or tab separated)</label>
-      <textarea id="rawInput" placeholder="Example:&#10;SFJ10-100&#10;LMU10, SFJ10-100&#10;C-SFJ12-200&#10;LHFSW10"></textarea>
+      <label for="rawInput">1. Paste Your MISUMI Part Numbers or Excel BOM Column (one per line or comma separated)</label>
+      <div class="hint-note">Supports brand prefixes (<code>NSK 608ZZ</code>), inline quantity notes (<code>SFJ6-100 (QTY 4)</code>), and case-sensitive ISO shaft tolerances (<code>SFJ10-100-h7</code>) while preserving your raw text for Excel <code>VLOOKUP</code>.</div>
+      <textarea id="rawInput" placeholder="Example:&#10;Part Number&#10;SFJ10-100&#10;NSK 608ZZ&#10;SFJ6-100 (QTY 4)&#10;HFS5-2020-300&#10;LHFRW12"></textarea>
       <div class="btn-row">
         <button type="button" class="btn-primary" id="btnClean">Clean &amp; Format BOM</button>
         <button type="button" class="btn-secondary" id="btnSample">Load Sample BOM</button>
@@ -281,20 +287,20 @@
     <div id="resultSection" class="card hidden">
       <div class="stats">
         <div class="stat-box">
-          <div class="stat-label">Unique Part Numbers</div>
+          <div class="stat-label">Unique Valid Queries</div>
           <div class="stat-val" id="uniqueCount">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Duplicates Removed</div>
+          <div class="stat-label">Duplicates / Headers Removed</div>
           <div class="stat-val" id="dupCount">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Est. API Lookup Cost</div>
+          <div class="stat-label">Est. Lookup Cost ($19 / 1k)</div>
           <div class="stat-val" id="estCost">$0.00</div>
         </div>
       </div>
 
-      <label for="jsonOutput">2. Ready-to-Use JSON Payload (for Automated Price &amp; Lead-Time Lookup)</label>
+      <label for="jsonOutput">2. Ready-to-Use JSON Payload (Paste into Apify JSON Input)</label>
       <textarea id="jsonOutput" readonly></textarea>
       <div class="btn-row">
         <button type="button" class="btn-secondary" id="btnCopy">Copy JSON Input</button>
@@ -302,8 +308,8 @@
       </div>
 
       <div class="cta-box">
-        <h3>Step 3: Extract Live USD Prices, Days-to-Ship &amp; Excel Table</h3>
-        <p>Paste the formatted JSON above into our <strong>MISUMI USA Parts Price &amp; Lead-Time Scraper</strong> on Apify. Every new account gets <strong>$5.00 in free monthly credits</strong> (over 300+ parts free—no credit card required).</p>
+        <h3>Step 3: Extract Live USD Prices, Days-to-Ship &amp; VLOOKUP Excel Table</h3>
+        <p>Paste the JSON above into our <strong>MISUMI USA Parts Price, Lead-Time &amp; BOM Scraper</strong> on Apify. Standard Apify accounts include <strong>$5.00 in free monthly credits</strong> (~260 priced parts/mo free—unmatched or invalid specs cost <strong>$0</strong>).</p>
         <a class="cta-btn" href="https://apify.com/faultcodewiki/misumi-usa-scraper" target="_blank" rel="noopener noreferrer">
           Extract Live Prices &amp; Lead-Times (Excel / CSV) &rarr;
         </a>
@@ -312,12 +318,12 @@
 
     <div class="free-sample-banner">
       <span class="free-sample-badge">Free B2B Sample Service</span>
-      <h3>Don't want to run the API yourself? Let us do it for FREE.</h3>
+      <h3>Don't want to run the scraper yourself? Let us quote a sample for FREE.</h3>
       <p>
-        Email us up to <strong>50 MISUMI part numbers</strong> (Excel, CSV, or plain text). We will extract live USD unit prices, Days-to-Ship, and specs into a clean <strong>Excel file for FREE</strong> within 24 hours.
+        Email us up to <strong>50 MISUMI part numbers</strong> (Excel, CSV, or plain text). We will return live USD unit prices, Days-to-Ship, MOQ, and specs in a clean <strong>Excel file for FREE</strong> within 24 hours.
       </p>
       <a class="free-sample-btn" href="mailto:bom@faultcodewiki.com?subject=Free%20MISUMI%20BOM%20Excel%20Conversion%20Request&body=Hi,%0D%0A%0D%0AHere%20is%20my%20MISUMI%20part%20list%20(up%20to%2050%20parts):%0D%0A">
-        📩 Send Part List (bom@faultcodewiki.com)
+        &#128233; Send Part List (bom@faultcodewiki.com)
       </a>
     </div>
 
@@ -344,37 +350,84 @@
       var jsonOutput = document.getElementById('jsonOutput');
       var copyJsonMsg = document.getElementById('copyJsonMsg');
 
+      var HEADER_RE = /^(part\s*(no\.?|number|#)|item\s*(no\.?|number|#)?|sku|model(\s*code)?|misumi\s*p\/?n|p\/?n|qty|quantity)$/i;
+      var ISO_TOL_RE = /(?:^|-)([a-z]{1,2}\d{1,2})(?=$|-)/;
+
+      function canonicalDedupKey(entry) {
+        var s = entry.replace(/\t.*$/, "").trim();
+        s = s.replace(/\s*\((?:qty\vert{}quantity\vert{}pcs?\vert{}ea)\b[^)]*\)\s*$/i, "");
+        s = s.replace(/\s+(?:qty|quantity)\s*[:=]?\s*\d+\s*$/i, "");
+        s = s.replace(/^(?:misumi|nsk|ntn|thk|iko|smc|ckd|omron|oriental\s+motor)\s+/i, "");
+        return ISO_TOL_RE.test(s) ? s : s.toUpperCase();
+      }
+
+      function normalizeDisplayToken(token) {
+        var firstCol = token.split(/\t+/)[0].trim();
+        if (!firstCol) return "";
+        if (!ISO_TOL_RE.test(firstCol) && /^[a-z0-9-]+$/i.test(firstCol)) {
+          return firstCol.toUpperCase();
+        }
+        return firstCol;
+      }
+
       function processBOM() {
         var raw = rawInput.value || "";
-        var items = raw.split(/[\r\n,;\t]+/).map(function(s) {
-          return s.trim().toUpperCase();
-        }).filter(function(s) {
-          return s.length > 0;
-        });
+        var lines = raw.split(/[\r\n;]+/);
+        var tokens = [];
 
-        if (items.length === 0) {
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) continue;
+          var parts = line.indexOf("\t") !== -1 ? [line] : line.split(",");
+          for (var j = 0; j < parts.length; j++) {
+            var cleaned = normalizeDisplayToken(parts[j]);
+            if (cleaned) tokens.push(cleaned);
+          }
+        }
+
+        if (tokens.length === 0) {
           alert("Please paste at least one MISUMI part number.");
           return;
         }
 
         var seen = {};
         var unique = [];
-        for (var i = 0; i < items.length; i++) {
-          if (!seen[items[i]]) {
-            seen[items[i]] = true;
-            unique.push(items[i]);
+        var removedCount = 0;
+
+        for (var k = 0; k < tokens.length; k++) {
+          var item = tokens[k];
+          if (HEADER_RE.test(item) || /^\d+$/.test(item) && item.length < 10) {
+            removedCount++;
+            continue;
+          }
+          var key = canonicalDedupKey(item);
+          if (!seen[key]) {
+            seen[key] = true;
+            unique.push(item);
+          } else {
+            removedCount++;
           }
         }
 
-        var dupes = items.length - unique.length;
-        var cost = (unique.length * 0.015).toFixed(2);
+        if (unique.length === 0) {
+          alert("No valid MISUMI part numbers found after removing column headers.");
+          return;
+        }
+
+        if (unique.length > 5000) {
+          unique = unique.slice(0, 5000);
+        }
+
+        var costNum = unique.length * 0.019;
+        var costStr = costNum.toFixed(2);
 
         uniqueCount.textContent = String(unique.length);
-        dupCount.textContent = String(dupes);
-        estCost.textContent = "$" + cost + " (Free w/ $5 credit)";
+        dupCount.textContent = String(removedCount);
+        estCost.textContent = "$" + costStr + (costNum <= 5.0 ? " (Covered by $5 free credit)" : "");
 
         var payload = {
           partNumbers: unique,
+          startUrls: [],
           maxItems: unique.length,
           proxyConfiguration: {
             useApifyProxy: true
@@ -390,7 +443,15 @@
       document.getElementById('btnClean').addEventListener('click', processBOM);
 
       document.getElementById('btnSample').addEventListener('click', function() {
-        rawInput.value = ["SFJ10-100", "LMU10, SFJ10-100", "C-SFJ12-200", "LHFSW10"].join("\n");
+        rawInput.value = [
+          "Part Number",
+          "SFJ10-100",
+          "NSK 608ZZ",
+          "SFJ6-100 (QTY 4)",
+          "HFS5-2020-300",
+          "LHFRW12",
+          "sfj10-100"
+        ].join("\n");
         processBOM();
       });
 
