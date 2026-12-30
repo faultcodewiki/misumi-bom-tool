@@ -7,7 +7,7 @@ Stop checking MISUMI part numbers one by one. Clean messy Excel/ERP Bill of Mate
 ## Quick Links (Try Free — No Coding Required)
 
 - **Free Web BOM Formatter & Cleaner:** [https://bom.faultcodewiki.com](https://bom.faultcodewiki.com)
-  - Paste messy spreadsheet columns, strip duplicate SKUs and header rows, and generate a ready-to-run JSON input payload in 1 click.
+  - Paste messy spreadsheet columns, pick the part number column out of whole BOM rows, strip duplicates, quantities and prices, and generate a ready-to-run JSON input payload in 1 click.
 - **Live Batch Price & Lead-Time Scraper (Apify Store):** [faultcodewiki/misumi-usa-scraper](https://apify.com/faultcodewiki/misumi-usa-scraper)
   - Batch-quote up to **5,000 MISUMI parts per run** (~1–2 minutes per 100 SKUs via hybrid direct batch API + on-demand browser fallback) and export directly to **Excel (`.xlsx`), CSV, or JSON**.
 
@@ -18,7 +18,7 @@ Stop checking MISUMI part numbers one by one. Clean messy Excel/ERP Bill of Mate
 MISUMI USA does not offer an open, self-serve public API for instant BOM quoting without enterprise punchout/EDI onboarding. This toolkit acts as a ready-to-use **MISUMI USA API alternative**:
 
 1. **Messy ERP & Excel BOM Paste Ready:** Automatically handles brand prefixes (e.g., `MISUMI SFJ6-50`, `NSK 608ZZ`), inline quantity notes (e.g., `SFJ6-100 (QTY 4)`), and case-sensitive ISO shaft tolerances (`SFJ10-100-h7`) while preserving your exact input string in `querySource` for instant Excel `VLOOKUP` matching.
-2. **Predictable Pay-Per-Result Pricing ($0 on Unmatched SKUs):** Priced from **$19.00 / 1,000 saved results** on Apify Store (volume discounts apply on paid Apify plans). Invalid, discontinued, or unmatched part numbers are excluded before saving and cost **$0**. Standard Apify accounts include **$5.00/mo in free platform credits** (~260 priced parts every month at $0.00).
+2. **Predictable Pay-Per-Result Pricing ($0 on Unmatched SKUs):** **$19.00 / 1,000 saved results** on the free Apify plan, plus a start fee of $0.01 per GB of memory ($0.02 at the default 2 GB). Paid Apify plans have lower rates. Invalid, discontinued, or unmatched part numbers are excluded before saving and cost **$0**. Standard Apify accounts include **$5.00/mo in free platform credits** (about 260 saved rows a month). Series codes and quote-only parts are saved without a price and count as results.
 3. **Procurement-Safe Quoting:** Orderable configured SKUs return live USD unit prices and lead times, while items flagged by MISUMI USA as quote-required or unconfirmed lead time return `unitPriceUSD: null` to help avoid BOM quoting mistakes (with a 1:1 per-query diagnostic breakdown saved in `RUN_SUMMARY`).
 
 ---
@@ -40,8 +40,8 @@ MISUMI USA does not offer an open, self-serve public API for instant BOM quoting
   "minOrderQty": 1,
   "cadAvailable": true,
   "specsSummary": "Shaft Diameter D(mm): 10 | Tolerance: g6 | Length L(mm): 100 | Material: 52100 Bearing Steel Equivalent",
-  "imageUrl": "[https://us.misumi-ec.com/linked/material/mech/MSM1/PHOTO/10302634310.jpg](https://us.misumi-ec.com/linked/material/mech/MSM1/PHOTO/10302634310.jpg)",
-  "url": "[https://us.misumi-ec.com/vona2/detail/110302634310/?HissuCode=SFJ10-100&PNSearch=SFJ10-100&seriesCode=110302634310](https://us.misumi-ec.com/vona2/detail/110302634310/?HissuCode=SFJ10-100&PNSearch=SFJ10-100&seriesCode=110302634310)",
+  "imageUrl": "https://us.misumi-ec.com/linked/material/mech/MSM1/PHOTO/10302634310.jpg",
+  "url": "https://us.misumi-ec.com/vona2/detail/110302634310/?HissuCode=SFJ10-100&PNSearch=SFJ10-100&seriesCode=110302634310",
   "scrapedAt": "2026-12-21T08:29:03Z"
 }
 ```

@@ -229,6 +229,27 @@
     .free-sample-btn:hover {
       background: #1d4ed8;
     }
+    @media (max-width: 480px) {
+      .cta-btn { white-space: normal; text-align: center; }
+    }
+    .guide {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .guide h2 { font-size: 20px; color: #0f172a; line-height: 1.35; margin: 32px 0 10px; }
+    .guide h2:first-child { margin-top: 0; }
+    .guide h3 { font-size: 16px; color: #0f172a; margin: 18px 0 4px; }
+    .guide p, .guide li { font-size: 15px; color: #334155; margin-bottom: 12px; }
+    .guide ul { padding-left: 20px; }
+    .guide code { font-size: 13px; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+    .table-scroll { overflow-x: auto; margin-bottom: 14px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .table-scroll table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+    .table-scroll th, .table-scroll td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+    .table-scroll thead th { background: #f8fafc; color: #0f172a; }
+    .table-scroll tbody tr:last-child > * { border-bottom: none; }
     .hidden { display: none; }
     .copy-msg {
       font-size: 13px;
@@ -266,7 +287,7 @@
     <div class="top-cta-banner">
       <div class="top-cta-text">
         <strong>Already have your MISUMI BOM ready?</strong>
-        Batch-export live USD prices, Days-to-Ship &amp; specs to Excel (.xlsx) or CSV ($0 charge on unmatched SKUs &middot; $5/mo free credits).
+        Batch-export live USD prices, Days-to-Ship &amp; specs to Excel (.xlsx) or CSV (unmatched SKUs are not charged &middot; $5/mo free credits).
       </div>
       <a class="cta-btn" href="https://apify.com/faultcodewiki/misumi-usa-scraper" target="_blank" rel="noopener noreferrer">
         Open Live MISUMI Price Scraper &rarr;
@@ -274,7 +295,7 @@
     </div>
 
     <div class="card">
-      <label for="rawInput">1. Paste Your MISUMI Part Numbers or Excel BOM Column (one per line or comma separated)</label>
+      <label for="rawInput">1. Paste Your MISUMI Part Numbers or Excel BOM Column (one per line, comma separated, or whole spreadsheet rows)</label>
       <div class="hint-note">Supports brand prefixes (<code>NSK 608ZZ</code>), inline quantity notes (<code>SFJ6-100 (QTY 4)</code>), and case-sensitive ISO shaft tolerances (<code>SFJ10-100-h7</code>) while preserving your raw text for Excel <code>VLOOKUP</code>.</div>
       <textarea id="rawInput" placeholder="Example:&#10;Part Number&#10;SFJ10-100&#10;NSK 608ZZ&#10;SFJ6-100 (QTY 4)&#10;HFS5-2020-300&#10;LHFRW12"></textarea>
       <div class="btn-row">
@@ -291,11 +312,11 @@
           <div class="stat-val" id="uniqueCount">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Duplicates / Headers Removed</div>
+          <div class="stat-label">Duplicates / Other Cells Skipped</div>
           <div class="stat-val" id="dupCount">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Est. Lookup Cost ($19 / 1k)</div>
+          <div class="stat-label">Est. Max Cost (incl. $0.02 start)</div>
           <div class="stat-val" id="estCost">$0.00</div>
         </div>
       </div>
@@ -309,12 +330,69 @@
 
       <div class="cta-box">
         <h3>Step 3: Extract Live USD Prices, Days-to-Ship &amp; VLOOKUP Excel Table</h3>
-        <p>Paste the JSON above into our <strong>MISUMI USA Parts Price, Lead-Time &amp; BOM Scraper</strong> on Apify. Standard Apify accounts include <strong>$5.00 in free monthly credits</strong> (~260 priced parts/mo free—unmatched or invalid specs cost <strong>$0</strong>).</p>
+        <p>Paste the JSON above into our <strong>MISUMI USA Parts Price, Lead-Time &amp; BOM Scraper</strong> on Apify. Standard Apify accounts include <strong>$5.00 in free monthly credits</strong> (about 260 rows a month). Unmatched or invalid codes are not charged. Rows saved without a price are.</p>
         <a class="cta-btn" href="https://apify.com/faultcodewiki/misumi-usa-scraper" target="_blank" rel="noopener noreferrer">
           Extract Live Prices &amp; Lead-Times (Excel / CSV) &rarr;
         </a>
       </div>
     </div>
+
+    <article class="guide">
+      <h2>From a CAD parts table to a clean MISUMI list</h2>
+      <p>A parts table exported from SolidWorks or another CAD system carries item numbers, descriptions, materials and quantities next to the codes you want priced. Copy the rows with their title row if you can. The cleaner looks for the column called Part Number, P/N or similar and ignores the rest. Without a title row it takes the first cell in each row that looks like a part code.</p>
+      <p>Every line below was pasted into the tool above. An arrow marks a jump to the next spreadsheet cell.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="BOM cleaning examples">
+        <table id="bomExamples">
+          <thead><tr><th>BOM row or cell</th><th>Output</th><th>Reason</th></tr></thead>
+          <tbody>
+            <tr><td><code>1 &rarr; SFJ10&ndash;150 &rarr; Linear Shaft &rarr; SUJ2 &rarr; 4</code></td><td><code>SFJ10-150</code></td><td>Item number, name, material and quantity ignored, long dash repaired</td></tr>
+            <tr><td><code>CB6-20 &rarr; Cap Screw &rarr; 10 pcs &rarr; $4.23</code></td><td><code>CB6-20</code></td><td>Quantity and price ignored</td></tr>
+            <tr><td><code>HFS5-2020-300 Extrusion</code></td><td><code>HFS5-2020-300</code></td><td>Description after the code removed</td></tr>
+            <tr><td><code>P/N: LHFRW10 (4 pcs)</code></td><td><code>LHFRW10</code></td><td>Label and note removed</td></tr>
+            <tr><td><code>SFJ6-100 (QTY 4)</code></td><td><code>SFJ6-100 (QTY 4)</code></td><td>Kept, because the scraper reads this note and returns your text unchanged</td></tr>
+            <tr><td><code>NSK 608ZZ</code></td><td><code>NSK 608ZZ</code></td><td>Kept, the maker's name helps to find the right bearing</td></tr>
+            <tr><td><code>SFJ10-100-h7</code></td><td><code>SFJ10-100-h7</code></td><td>Lower case kept, since h7 and H7 are different fits</td></tr>
+            <tr><td><code>1.10303E+11</code></td><td>Skipped</td><td>A series code that Excel has shortened</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Where configured codes go wrong</h2>
+      <p><strong>The tail is part of the order.</strong> In a configured code the characters after the dash set length, bore or machining. In our test run of December 21, 2026, <code>HFS5-2020-300</code> cost $4.95 and shipped in one day. The same extrusion as <code>HFS5-2020-300-TPW</code> cost $10.50 and needed two. Drop the last three letters while retyping and you have quoted a different item.</p>
+      <p><strong>A series is not a part.</strong> Catalog pages also show 12-digit series codes such as 110302634310. They identify a product family, so the export returns a row with an empty price. Finish the configuration on the MISUMI page first, then paste the complete code. Excel displays a number this long as <code>1.10303E+11</code> unless the cell is formatted as text or as a plain number.</p>
+      <p><strong>Impossible dimensions are refused.</strong> We asked for <code>SFJ10-99999</code>, a length that cannot be ordered. The scraper left it out of the results and listed it in the run report.</p>
+      <p><strong>Bearings need their suffix.</strong> A bare <code>6001</code> looks exactly like a quantity or an item number, so the cleaner drops it. Write <code>6001ZZ</code>, or whichever shield or seal type you use.</p>
+
+      <h2>Unit price and days to ship</h2>
+      <p>These rows are from the same run:</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Prices and days to ship from a real run">
+        <table>
+          <thead><tr><th>Part</th><th><code>unitPriceUSD</code></th><th><code>daysToShip</code></th><th><code>inStock</code></th></tr></thead>
+          <tbody>
+            <tr><td>SFJ10-150 linear shaft</td><td>6.51</td><td>1</td><td>true</td></tr>
+            <tr><td>SFJ10-200 linear shaft</td><td>12.98</td><td>3</td><td>false</td></tr>
+            <tr><td>LMU8 linear bearing</td><td>9.23</td><td>0</td><td>true</td></tr>
+            <tr><td>C-LMU8 linear bearing, economy series</td><td>6.46</td><td>3</td><td>false</td></tr>
+            <tr><td>LMU16 linear bearing</td><td>empty</td><td>empty</td><td>empty</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Fifty extra millimeters doubled the price of that shaft and added two days. If the design allows either length, check both before you release the drawing. The bearing pair shows the opposite trade: the economy version saves $2.77 and ships three business days later.</p>
+      <p>Zero in <code>daysToShip</code> means same-day dispatch. Other values are business days until the part leaves MISUMI, with transit still to come. The <code>inStock</code> column is worked out from that number (one day or less counts as true) and is not a count of pieces on the shelf. An empty price, as with LMU16, means MISUMI wants a login or a quote.</p>
+      <p><strong>Buying ten or fifty?</strong> The export holds one price per part, for a single piece or for the minimum order when that is higher (<code>minOrderQty</code>). Quantity breaks are not included. For a prototype the figure can go straight into your estimate. For spares or a small series, open the link in the <code>url</code> column and enter your real quantity, because both price and ship date may change.</p>
+
+      <h2>Notes for the buyer</h2>
+      <h3>How is a run billed?</h3>
+      <p>On the free Apify plan each saved row costs $0.019. Starting costs $0.01 per gigabyte of memory, which is $0.02 at the default 2 GB. One hundred rows come to $1.92, and paid plans have lower rates.</p>
+      <h3>Which numbers cost nothing?</h3>
+      <p>Codes that MISUMI does not know, or that cannot be ordered, are not saved and not billed. <code>RUN_SUMMARY</code> in the key-value store lists them under <code>not_found_queries</code> and <code>invalid_or_discontinued_queries</code>. Rows without a price are different: a series code or a quote-only part is saved, so it counts. In our run 88 of the 100 rows had a price.</p>
+      <h3>Does our equipment BOM leave the building?</h3>
+      <p>Cleaning runs inside this browser tab and sends nothing. The codes go to Apify once you start a run there, so remove project names or internal references first if they are confidential.</p>
+      <h3>How can I cap the spend on a large BOM?</h3>
+      <p>The JSON sets <code>maxItems</code> to the number of unique codes, so the run cannot save more rows than that. For a tighter limit, lower the value or set a maximum cost in the run options.</p>
+      <h3>How do prices get back into my spreadsheet?</h3>
+      <p>Match your BOM column against <code>querySource</code>, which repeats the text that was sent. Where the cleaner changed a cell, match on <code>partNumber</code> instead. Multiply by your own quantities afterwards, since the scraper does not use them.</p>
+    </article>
 
     <div class="free-sample-banner">
       <span class="free-sample-badge">Free B2B Sample Service</span>
@@ -329,12 +407,9 @@
 
     <footer>
       <div style="margin-bottom: 8px;">
-        <a href="https://bom.faultcodewiki.com">MISUMI BOM &amp; API</a> &bull;
+        <a href="https://bom.faultcodewiki.com/">MISUMI BOM &amp; API</a> &bull;
         <a href="https://parts.faultcodewiki.com/">PartSouq OEM API</a> &bull;
-        <a href="https://parts.faultcodewiki.com/megazip.html">MegaZip OEM API</a> &bull;
-        <a href="https://faultcodewiki.com">FaultCodeWiki</a> &bull;
-        <a href="https://awgwirecalc.com">AWG Wire Calculator</a> &bull;
-        <a href="https://thread.faultcodewiki.com">Thread Calculator</a>
+        <a href="https://parts.faultcodewiki.com/megazip">MegaZip OEM API</a>
       </div>
       <div>Independent B2B Engineering Tool by Industrial Data Labs &middot; Not affiliated with MISUMI Corporation.</div>
     </footer>
@@ -350,80 +425,210 @@
       var jsonOutput = document.getElementById('jsonOutput');
       var copyJsonMsg = document.getElementById('copyJsonMsg');
 
-      var HEADER_RE = /^(part\s*(no\.?|number|#)|item\s*(no\.?|number|#)?|sku|model(\s*code)?|misumi\s*p\/?n|p\/?n|qty|quantity)$/i;
-      var ISO_TOL_RE = /(?:^|-)([a-z]{1,2}\d{1,2})(?=$|-)/;
+      var MAX_QUERIES = 5000;
 
-      function canonicalDedupKey(entry) {
-        var s = entry.replace(/\t.*$/, "").trim();
-        s = s.replace(/\s*\((?:qty\vert{}quantity\vert{}pcs?\vert{}ea)\b[^)]*\)\s*$/i, "");
-        s = s.replace(/\s+(?:qty|quantity)\s*[:=]?\s*\d+\s*$/i, "");
-        s = s.replace(/^(?:misumi|nsk|ntn|thk|iko|smc|ckd|omron|oriental\s+motor)\s+/i, "");
-        return ISO_TOL_RE.test(s) ? s : s.toUpperCase();
+      // column titles that hold the part number, and titles of other BOM columns
+      var PN_HEADER_RE = /^(?:(?:misumi|mfr|mfg|manufacturer|vendor|supplier|order)\.?\s*)*(?:part\s*(?:numbers?|nos?\.?|#|code|id)|p\s*\/?\s*n|mpn|sku|model(?:\s*(?:number|no\.?|code))?|catalog\s*(?:number|no\.?)|order\s*code)$/i;
+      var EXPLICIT_PN_HEADER_RE = /part\s*(?:numbers?|nos?\.?|#)|p\s*\/?\s*n$|mpn/i;
+      var PREFERRED_HEADER_RE = /misumi|mfr|mfg|manufacturer|vendor|supplier/i;
+      var OTHER_HEADER_RE = /^(?:item(?:\s*(?:no\.?|numbers?|#|code))?|no\.?|#|pos\.?|part|component|part\s*name|name|description|desc\.?|material|finish|qty\.?|quantity|uom|units?|(?:unit\s*)?price|cost|total|brand|maker|manufacturer|vendor|supplier|remarks?|notes?|rev\.?|weight|size|length)$/i;
+
+      // brands the scraper reads in front of a part number
+      var BRAND_RE = /^(misumi|c-value|nsk|ntn|thk|iko|smc|ckd|festo|omron|keyence|panasonic|mitsubishi|oriental\s+motor|oriental|nbk|nb|khk|tsubaki|bando|mitsuboshi|skf|fag|ina|hiwin|bosch|loctite|3m)\s*[:\s]\s*(.+)$/i;
+      var LABEL_RE = /^(?:(?:misumi\s+)?(?:(?:part|model|item)\s*(?:number|no\.?|#)\s*[:#=]?\s*|(?:p\s*\/\s*n|pn|mpn|sku)\s*[:#=]\s*))+/i;
+      var MATERIAL_RE = /^(?:SUS\d{3}[A-Z0-9]*|S\d{2}C|SS400|SUJ2|SCM\d{3}|SKD\d{2}|SPCC|A[2567]\d{3}(?:-?T\d+)?|AL?6061(?:-?T\d+)?|6061-T\d+|7075-T\d+|1045|4140|POM|MC901|PEEK|PTFE)$/i;
+      var DESCRIPTION_WORD_RE = /^(?:shafts?|bushings?|bearings?|screws?|bolts?|washers?|springs?|pulleys?|belts?|gears?|couplings?|brackets?|sensors?|collars?|spacers?|nuts?|clamps?|handles?|hinges?|casters?|aluminum|extrusions?|steel|stainless|brass|plastic|nylon|rubber|plates?|blocks?|pins?|linear|assembly|assy|none|null|tbd|n\/a)$/i;
+
+      // quantity notes the scraper reads by itself, so the cell can stay as it is
+      var SCRAPER_QTY_RE = /(?:\s+\(\s*(?:qty\.?|quantity|q'ty)\s*[:=]?\s*\d+\s*(?:pcs?\.?|ea\.?|packs?|sets?)?\s*\)|\s+(?:qty\.?|quantity|q'ty)\s*[:=]?\s*\d+\s*(?:pcs?\.?|ea\.?|packs?|sets?)?|\s+[x\u00d7]\s*\d+\s*(?:pcs?\.?|ea\.?)?)$/i;
+      var ANY_QTY_RE = /(?:\s*[\(\[]\s*(?:qty\.?|quantity|q'ty|x|\u00d7)?\s*[:=]?\s*\d+\s*(?:pcs?\.?|ea\.?|units?|packs?|sets?)?\s*[\)\]]|\s+(?:(?:qty\.?|quantity|q'ty)\s*[:=]?|[x\u00d7*])\s*\d+\s*(?:pcs?\.?|ea\.?|units?|packs?|sets?)?|\s+\d{1,5}\s*(?:pcs?\.?|ea\.?|units?|packs?|sets?))$/i;
+      var NOTE_RE = /\s+[\(\[][^()\[\]]*[\)\]]$/;
+
+      function normalizeText(str) {
+        var s = String(str || "");
+        if (s.normalize) s = s.normalize("NFKC");
+        return s.replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
+                .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-")
+                .replace(/\s+/g, " ")
+                .replace(/^["'`\s]+|["'`\s]+$/g, "");
       }
 
-      function normalizeDisplayToken(token) {
-        var firstCol = token.split(/\t+/)[0].trim();
-        if (!firstCol) return "";
-        if (!ISO_TOL_RE.test(firstCol) && /^[a-z0-9-]+$/i.test(firstCol)) {
-          return firstCol.toUpperCase();
+      function isNoise(s) {
+        return !/[A-Za-z0-9]/.test(s) ||
+          PN_HEADER_RE.test(s) || OTHER_HEADER_RE.test(s) || MATERIAL_RE.test(s) ||
+          /^(?:\d{1,9}|\d{15,})$/.test(s) ||                                      // item numbers, quantities
+          /^\d[\d,]*\.\d*$|^\d{1,3}(?:,\d{3})+$|^\.\d+$/.test(s) ||                  // decimals
+          /^(?:US\s*)?[$\u20ac\u00a3]\s*[\d.,]+(?:\s*(?:USD|\/\s*(?:ea|pc|pcs)))?$|^USD\s*[\d.,]+$|^[\d.,]+\s*USD$/i.test(s) ||
+          /^\d+(?:\.\d+)?E[+-]\d+$/i.test(s) ||                                   // 1.10303E+11
+          /^\d+(?:\.\d+)?\s*(?:pcs?\.?|ea\.?|units?|packs?|sets?|mm|cm|in|inch|ft|kg|lbs?)$/i.test(s);
+      }
+
+      function looksLikePart(word) {
+        return word.length >= 4 && /[A-Za-z]/.test(word) && /\d/.test(word) &&
+          /^[A-Za-z0-9][A-Za-z0-9\-_\/.]*$/.test(word) && !isNoise(word);
+      }
+
+      // "SFJ10-100 Linear Shaft" -> "SFJ10-100". Left alone unless everything else is plainly a description.
+      function dropDescription(s) {
+        var words = s.split(" ");
+        if (words.length < 2) return s;
+        var parts = [];
+        var descriptive = 0;
+        for (var i = 0; i < words.length; i++) {
+          var w = words[i].replace(/[,;:]+$/, "");
+          if (looksLikePart(w)) parts.push(w);
+          else if (/^[A-Za-z]{4,}$/.test(w) || DESCRIPTION_WORD_RE.test(w)) descriptive++;
+          else if (!MATERIAL_RE.test(w) && !/^\d+(?:\.\d+)?(?:mm|cm|in)$/i.test(w) && w !== "-") return s;
         }
-        return firstCol;
+        return parts.length === 1 && descriptive > 0 ? parts[0] : s;
+      }
+
+      function hasIsoFit(s) {
+        return /[A-Z]/.test(s) && /[a-z]/.test(s) && /(?:^|[-_\/])[A-Za-z]{1,2}(?:[1-9]|1[0-8])(?:$|[-_\/])/.test(s);
+      }
+
+      // Returns { entry, key } or null when the cell holds no part number.
+      function parseCell(raw) {
+        var s = normalizeText(raw);
+        if (!s || s.length > 300) return null;
+        if (/^(?:https?:\/\/|www\.)/i.test(s)) {
+          return /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*misumi-ec\.com\//i.test(s) ? { entry: s, key: s } : null;
+        }
+        if (isNoise(s)) return null;
+
+        var core = s;
+        for (var i = 0; i < 3; i++) {
+          var next = core.replace(ANY_QTY_RE, "").replace(NOTE_RE, "").replace(/[\s,;:|\-]+$/, "");
+          if (next === core || !next) break;
+          core = next;
+        }
+        core = core.replace(LABEL_RE, "").trim();
+
+        var brand = "";
+        var m = core.match(BRAND_RE);
+        if (m && /[A-Za-z]/.test(m[2]) && /\d/.test(m[2])) {
+          // the scraper knows Oriental Motor by the single word ORIENTAL
+          brand = m[1].replace(/\s+/g, " ").replace(/^oriental motor$/i, "ORIENTAL");
+          core = m[2].replace(LABEL_RE, "").trim();
+        }
+        core = dropDescription(core);
+
+        if (core.length < 3 || isNoise(core)) return null;
+        if (!/\d/.test(core) && (/\s/.test(core) || DESCRIPTION_WORD_RE.test(core))) return null;
+
+        var base = brand ? brand + " " + core : core;
+        var keepsCell = s.replace(SCRAPER_QTY_RE, "") === base;
+        var entry = keepsCell ? s : base;
+        if (!hasIsoFit(core) && (/^\S+$/.test(entry) || (brand && entry === base))) entry = entry.toUpperCase();
+        return { entry: entry, key: hasIsoFit(core) ? core : core.toUpperCase() };
+      }
+
+      function splitOutsideBrackets(line) {
+        var out = [];
+        var buf = "";
+        var depth = 0;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line.charAt(i);
+          if (ch === "(" || ch === "[") depth++;
+          if (ch === ")" || ch === "]") depth = Math.max(0, depth - 1);
+          if ((ch === "," || ch === ";") && depth === 0) { out.push(buf); buf = ""; }
+          else buf += ch;
+        }
+        out.push(buf);
+        return out;
+      }
+
+      // Finds the part number column when the pasted rows start with a title row.
+      function headerColumn(cells) {
+        var titles = 0;
+        var col = -1;
+        for (var i = 0; i < cells.length; i++) {
+          var c = normalizeText(cells[i]);
+          if (!c) continue;
+          var isPn = PN_HEADER_RE.test(c);
+          if (!isPn && !OTHER_HEADER_RE.test(c)) { if (/\d/.test(c)) return null; continue; }
+          titles++;
+          if (isPn && (col === -1 || (PREFERRED_HEADER_RE.test(c) && !PREFERRED_HEADER_RE.test(normalizeText(cells[col]))))) col = i;
+        }
+        return titles >= 2 || col !== -1 ? col : null;
+      }
+
+      function pickFromRow(cells, pnCol) {
+        if (pnCol >= 0) return parseCell(cells[pnCol]);
+        var fallback = null;
+        for (var i = 0; i < cells.length; i++) {
+          var p = parseCell(cells[i]);
+          if (!p) continue;
+          if (looksLikePart(p.key)) return p;
+          if (!fallback && /\d/.test(p.key)) fallback = p; // a lone word such as "Frame" is not a part number
+        }
+        return fallback;
       }
 
       function processBOM() {
-        var raw = rawInput.value || "";
-        var lines = raw.split(/[\r\n;]+/);
-        var tokens = [];
+        var lines = String(rawInput.value || "").split(/[\r\n]+/);
+        var seen = {};
+        var unique = [];
+        var removedCount = 0;
+        var pnCol = -1;
+        var hasText = false;
+        var tableStarted = false;
+
+        function add(p) {
+          if (!p || Object.prototype.hasOwnProperty.call(seen, p.key)) { removedCount++; return; }
+          seen[p.key] = true;
+          unique.push(p.entry);
+        }
 
         for (var i = 0; i < lines.length; i++) {
-          var line = lines[i].trim();
-          if (!line) continue;
-          var parts = line.indexOf("\t") !== -1 ? [line] : line.split(",");
-          for (var j = 0; j < parts.length; j++) {
-            var cleaned = normalizeDisplayToken(parts[j]);
-            if (cleaned) tokens.push(cleaned);
+          if (!lines[i].trim()) continue;
+          hasText = true;
+          if (lines[i].indexOf("\t") !== -1) {
+            var cells = lines[i].split("\t");
+            // Titles come before the data. Later on, only a row with a real part number title starts a new table.
+            var col = headerColumn(cells);
+            if (col !== null && (!tableStarted || (col >= 0 && EXPLICIT_PN_HEADER_RE.test(normalizeText(cells[col]))))) {
+              pnCol = col;
+              removedCount++;
+              continue;
+            }
+            var picked = pickFromRow(cells, pnCol);
+            if (picked) tableStarted = true;
+            add(picked);
+          } else {
+            var tokens = /^\s*(?:https?:\/\/|www\.)/i.test(lines[i]) ? [lines[i]] : splitOutsideBrackets(lines[i]);
+            for (var j = 0; j < tokens.length; j++) {
+              if (tokens[j].trim()) add(parseCell(tokens[j]));
+            }
           }
         }
 
-        if (tokens.length === 0) {
+        if (!hasText) {
           alert("Please paste at least one MISUMI part number.");
           return;
         }
 
-        var seen = {};
-        var unique = [];
-        var removedCount = 0;
-
-        for (var k = 0; k < tokens.length; k++) {
-          var item = tokens[k];
-          if (HEADER_RE.test(item) || /^\d+$/.test(item) && item.length < 10) {
-            removedCount++;
-            continue;
-          }
-          var key = canonicalDedupKey(item);
-          if (!seen[key]) {
-            seen[key] = true;
-            unique.push(item);
-          } else {
-            removedCount++;
-          }
-        }
-
         if (unique.length === 0) {
-          alert("No valid MISUMI part numbers found after removing column headers.");
+          uniqueCount.textContent = "0";
+          dupCount.textContent = String(removedCount);
+          estCost.textContent = "$0.00";
+          jsonOutput.value = "";
+          resultSection.classList.add('hidden');
+          alert("No part numbers found. Titles, quantities, prices and descriptions were skipped.");
           return;
         }
 
-        if (unique.length > 5000) {
-          unique = unique.slice(0, 5000);
+        if (unique.length > MAX_QUERIES) {
+          removedCount += unique.length - MAX_QUERIES;
+          unique = unique.slice(0, MAX_QUERIES);
         }
 
-        var costNum = unique.length * 0.019;
-        var costStr = costNum.toFixed(2);
+        // $0.019 per saved row plus the $0.02 start fee (2 GB default memory), in cents, rounded up
+        var costCents = unique.length === 0 ? 0 : Math.ceil((unique.length * 19 + 20) / 10);
 
         uniqueCount.textContent = String(unique.length);
         dupCount.textContent = String(removedCount);
-        estCost.textContent = "$" + costStr + (costNum <= 5.0 ? " (Covered by $5 free credit)" : "");
+        estCost.textContent = "$" + (costCents / 100).toFixed(2) + (costCents <= 500 ? " (Free w/ $5 credit)" : " ($5 credit applies)");
 
         var payload = {
           partNumbers: unique,
@@ -463,7 +668,7 @@
 
       document.getElementById('btnCopy').addEventListener('click', function() {
         jsonOutput.select();
-        jsonOutput.setSelectionRange(0, 99999);
+        jsonOutput.setSelectionRange(0, 999999);
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(jsonOutput.value).then(function() {
             copyJsonMsg.textContent = "Copied!";
